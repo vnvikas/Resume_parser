@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Details - Resume Parser</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 2em;
+        }
+        .header a {
+            color: white;
+            text-decoration: none;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        .header a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section-title {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: bold;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: 15px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .info-item {
+            padding: 10px;
+            background: #f8f9ff;
+            border-radius: 8px;
+        }
+        .info-item label {
+            display: block;
+            color: #666;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .info-item .value {
+            color: #333;
+            font-size: 1.1em;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+        .skill-tag {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        .skill-level {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+        .experience-item, .education-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .experience-item h3, .education-item h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .experience-item .company, .education-item .institution {
+            color: #667eea;
+            font-weight: 500;
+        }
+        .experience-item .dates, .education-item .dates {
+            color: #999;
+            font-size: 0.9em;
+        }
+        .experience-item .description {
+            margin-top: 10px;
+            color: #555;
+            line-height: 1.6;
+        }
+        .summary-text {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            color: #444;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            color: #764ba2;
+        }
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .actions a {
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .btn-secondary {
+            background: #e0e7ff;
+            color: #667eea;
+        }
+        .btn-secondary:hover {
+            background: #c7d2fe;
+        }
+        .empty-state {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👤 Candidate Profile</h1>
+            <a href="{{ url_for('main.list_candidates') }}">← View All Candidates</a>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <div class="section-title">Personal Information</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Name</label>
+                        <div class="value">{{ candidate.name }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Email</label>
+                        <div class="value">{{ candidate.email or 'N/A' }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Phone</label>
+                        <div class="value">{{ candidate.phone or 'N/A' }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Address</label>
+                        <div class="value">{{ candidate.address or 'N/A' }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if candidate.summary %}
+            <div class="section">
+                <div class="section-title">Professional Summary</div>
+                <div class="summary-text">{{ candidate.summary }}</div>
+            </div>
+            {% endif %}
+            
+            <div class="section">
+                <div class="section-title">Skills</div>
+                {% if candidate.skills %}
+                    <div>
+                        {% for skill in candidate.skills %}
+                            <span class="skill-tag">
+                                {{ skill.skill_name }}
+                                {% if skill.skill_level %}
+                                    <span class="skill-level">({{ skill.skill_level }})</span>
+                                {% endif %}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">No skills found</div>
+                {% endif %}
+            </div>
+            
+            <div class="section">
+                <div class="section-title">Education</div>
+                {% if candidate.education %}
+                    {% for edu in candidate.education %}
+                        <div class="education-item">
+                            <h3>{{ edu.degree or 'Degree' }}</h3>
+                            <div class="institution">{{ edu.institution }}</div>
+                            {% if edu.field_of_study %}
+                                <div style="color: #666;">Field: {{ edu.field_of_study }}</div>
+                            {% endif %}
+                            <div class="dates">
+                                {% if edu.start_date %}{{ edu.start_date }}{% endif %}
+                                {% if edu.end_date %} - {{ edu.end_date }}{% endif %}
+                            </div>
+                            {% if edu.gpa %}
+                                <div style="color: #666;">GPA: {{ edu.gpa }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">No education information found</div>
+                {% endif %}
+            </div>
+            
+            <div class="section">
+                <div class="section-title">Work Experience</div>
+                {% if candidate.experience %}
+                    {% for exp in candidate.experience %}
+                        <div class="experience-item">
+                            <h3>{{ exp.title or 'Position' }}</h3>
+                            <div class="company">{{ exp.company }}</div>
+                            <div class="dates">
+                                {% if exp.start_date %}{{ exp.start_date }}{% endif %}
+                                {% if exp.end_date %} - {{ exp.end_date }}{% endif %}
+                            </div>
+                            {% if exp.location %}
+                                <div style="color: #666;">{{ exp.location }}</div>
+                            {% endif %}
+                            {% if exp.description %}
+                                <div class="description">{{ exp.description }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">No work experience found</div>
+                {% endif %}
+            </div>
+            
+            <div class="actions">
+                <a href="{{ url_for('main.list_candidates') }}" class="btn-secondary">Back to List</a>
+                <a href="{{ url_for('main.index') }}" class="btn-primary">Upload Another Resume</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
